@@ -201,15 +201,30 @@ Open your browser at **http://localhost:8501** 🎉
 
 ## 🛠️ Tech Stack
 
+## 🛠️ Tech Stack
+
 | Tool | Purpose |
 |------|---------|
-| 🐍 Python 3.x | Core language |
-| 🤖 scikit-learn | TF-IDF + Logistic Regression |
-| 📝 NLTK | Text preprocessing & stopwords |
-| 📊 Plotly | Interactive charts & gauge |
-| 🌐 Streamlit | Web interface |
-| 🐼 Pandas / NumPy | Data manipulation |
-| 📦 Pickle | Model serialization |
+| Python | Core programming language |
+| Streamlit | Interactive web application and user interface |
+| Scikit-learn | Logistic Regression, TF-IDF, and ML utilities |
+| XGBoost | Gradient boosting classifier for ensemble learning |
+| Hugging Face Transformers | RoBERTa transformer model for advanced NLP |
+| PyTorch | Deep learning framework powering RoBERTa |
+| NLTK | Text preprocessing, stopword removal, and tokenization |
+| Pandas | Data loading, cleaning, and manipulation |
+| NumPy | Numerical computations and data processing |
+| TF-IDF Vectorizer | Text feature extraction |
+| SHAP | Explainable AI and feature importance visualization |
+| LIME | Local prediction interpretability and word explanations |
+| Plotly | Interactive charts, gauges, and analytics dashboard |
+| WHOIS | Domain information and credibility analysis |
+| tldextract | URL parsing and domain extraction |
+| Pickle | Model serialization and storage |
+| Git | Version control |
+| GitHub | Source code hosting and collaboration |
+| Streamlit Cloud | Application deployment and hosting |
+| Kaggle Fake & Real News Dataset | Training and evaluation dataset |
 
 ---
 
@@ -239,8 +254,8 @@ Open your browser at **http://localhost:8501** 🎉
 - [ ] 📱 Mobile Responsive Interface
 - [ ] 🌐 FastAPI REST API
 - [ ] 📤 Batch CSV Analysis
-- [ ]☁️ Cloud-Based Model Retraining
-- [ ]🔔 Real-Time Fact Checking Alerts
+- [ ] ☁️ Cloud-Based Model Retraining
+- [ ] 🔔 Real-Time Fact Checking Alerts
 ---
 
 ## 📄 License
