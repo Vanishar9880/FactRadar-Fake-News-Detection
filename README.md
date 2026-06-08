@@ -30,11 +30,15 @@
 | Feature | Description |
 |---------|-------------|
 | 📡 **Real-time Detection** | Instant fake/real classification with confidence score |
+| 🤖 **Ensemble AI Engine** | Combines Logistic Regression, XGBoost, and RoBERTa predictions using soft voting
+🔍 **Explainable AI (XAI)**|SHAP/LIME-powered explanations highlighting suspicious and influential words
+🌐 **URL Reputation Analyzer**| Evaluates domain credibility using HTTPS checks, domain metadata, and trusted-source verification
 | 📊 **Confidence Gauge** | Visual plotly gauge showing prediction certainty |
 | 🕘 **Prediction History** | Session-based log of all analyzed articles |
 | 📥 **Download Report** | Export analysis results as a `.txt` file |
 | 👤 **About Page** | Project overview, tech stack, and dataset stats |
-| 🎨 **Dark Purple-Blue UI** | Custom professional theme built with CSS |
+| 🔄  **Continuous Learning Feedback Loop**| Collects user feedback to improve future model retraining
+
 
 ---
 
@@ -56,9 +60,9 @@
 
 ![History](screenshots/history.png)
 
-> **About Me Tab**
+> **URL reputation analyzer**
 
-![About](screenshots/about.png)
+![URL Reputation Analyzer](screenshots/url.png)
 
 ---
 

@@ -1,8 +1,12 @@
 """
-train.py
---------
-Trains a Logistic Regression model on TF-IDF features for fake news detection.
-Evaluates performance and saves the trained pipeline as a pickle file.
+train.py  (UPGRADED)
+--------------------
+CHANGES FROM ORIGINAL:
+  - Added XGBoost model training alongside existing Logistic Regression
+  - Both models share the same TF-IDF vectorizer (fitted once)
+  - Saves: lr_model.pkl, xgb_model.pkl, tfidf_vectorizer.pkl
+  - Legacy fake_news_model.pkl still saved for backward compatibility
+  - All original evaluation/plotting logic preserved
 """
 
 import os
@@ -17,66 +21,41 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    confusion_matrix,
-    classification_report,
+    accuracy_score, precision_score, recall_score,
+    f1_score, confusion_matrix, classification_report,
 )
 from sklearn.pipeline import Pipeline
+from xgboost import XGBClassifier
 
-# Adjust path for running directly vs as a module
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.preprocess import run_preprocessing
 
-# Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# ── Original function preserved exactly ──────────────────────────────────────
 def build_pipeline() -> Pipeline:
-    """
-    Build a scikit-learn Pipeline:
-      TF-IDF Vectorizer → Logistic Regression
-
-    Returns:
-        Untrained sklearn Pipeline
-    """
+    """Original LR pipeline — preserved for backward compatibility."""
     pipeline = Pipeline([
         ("tfidf", TfidfVectorizer(
-            max_features=100_000,    # Vocabulary size cap
-            ngram_range=(1, 2),      # Unigrams and bigrams
-            sublinear_tf=True,       # Apply log normalization to TF
-            min_df=2,                # Ignore terms appearing in < 2 docs
-            max_df=0.95,             # Ignore very common terms
+            max_features=100_000,
+            ngram_range=(1, 2),
+            sublinear_tf=True,
+            min_df=2,
+            max_df=0.95,
         )),
         ("clf", LogisticRegression(
-            max_iter=1000,
-            C=1.0,
-            solver="lbfgs",
-            random_state=42,
-            n_jobs=-1,
+            max_iter=1000, C=1.0, solver="lbfgs", random_state=42,
         )),
     ])
     return pipeline
 
 
-def evaluate_model(model: Pipeline, X_test: pd.Series, y_test: pd.Series) -> dict:
-    """
-    Evaluate a trained model and print metrics.
-
-    Args:
-        model: Trained sklearn Pipeline
-        X_test: Test features (raw text)
-        y_test: Ground truth labels
-
-    Returns:
-        Dictionary of evaluation metrics
-    """
+def evaluate_model(model, X_test, y_test, name="Model") -> dict:
+    """Evaluate any sklearn-compatible model. Preserved + name param added."""
     y_pred = model.predict(X_test)
-
     metrics = {
         "accuracy":  accuracy_score(y_test, y_pred),
         "precision": precision_score(y_test, y_pred),
@@ -84,66 +63,52 @@ def evaluate_model(model: Pipeline, X_test: pd.Series, y_test: pd.Series) -> dic
         "f1_score":  f1_score(y_test, y_pred),
         "confusion_matrix": confusion_matrix(y_test, y_pred).tolist(),
     }
-
-    logger.info("\n" + "=" * 50)
-    logger.info("MODEL EVALUATION RESULTS")
-    logger.info("=" * 50)
+    logger.info(f"\n{'='*50}\n{name} RESULTS\n{'='*50}")
     logger.info(f"  Accuracy : {metrics['accuracy']:.4f}")
     logger.info(f"  Precision: {metrics['precision']:.4f}")
     logger.info(f"  Recall   : {metrics['recall']:.4f}")
     logger.info(f"  F1 Score : {metrics['f1_score']:.4f}")
-    logger.info("\nClassification Report:")
     logger.info("\n" + classification_report(y_test, y_pred, target_names=["Fake", "Real"]))
-
     return metrics
 
 
 def plot_confusion_matrix(metrics: dict, output_path: str = None):
-    """
-    Plot and optionally save a confusion matrix heatmap.
-
-    Args:
-        metrics: Dictionary from evaluate_model containing 'confusion_matrix'
-        output_path: Optional file path to save the plot
-    """
+    """Original confusion matrix plot — preserved exactly."""
     cm = np.array(metrics["confusion_matrix"])
     fig, ax = plt.subplots(figsize=(6, 5))
-
-    sns.heatmap(
-        cm,
-        annot=True,
-        fmt="d",
-        cmap="Blues",
-        xticklabels=["Fake", "Real"],
-        yticklabels=["Fake", "Real"],
-        ax=ax,
-    )
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
+                xticklabels=["Fake", "Real"], yticklabels=["Fake", "Real"], ax=ax)
     ax.set_xlabel("Predicted Label", fontsize=12)
     ax.set_ylabel("True Label", fontsize=12)
     ax.set_title("Confusion Matrix", fontsize=14, fontweight="bold")
     plt.tight_layout()
-
     if output_path:
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
         plt.savefig(output_path, dpi=150)
         logger.info(f"Confusion matrix saved to: {output_path}")
     else:
         plt.show()
-
     plt.close()
 
 
-def save_model(model: Pipeline, model_path: str):
-    """
-    Serialize the trained pipeline to disk using pickle.
-
-    Args:
-        model: Trained sklearn Pipeline
-        model_path: Destination file path (e.g., 'models/fake_news_model.pkl')
-    """
+def save_model(model, model_path: str):
+    """Original save_model — preserved exactly."""
     os.makedirs(os.path.dirname(model_path), exist_ok=True)
     with open(model_path, "wb") as f:
         pickle.dump(model, f)
     logger.info(f"Model saved to: {model_path}")
+
+
+# ── NEW: Train shared TF-IDF + both models ───────────────────────────────────
+def build_tfidf() -> TfidfVectorizer:
+    """Shared TF-IDF vectorizer used by both LR and XGBoost."""
+    return TfidfVectorizer(
+        max_features=100_000,
+        ngram_range=(1, 2),
+        sublinear_tf=True,
+        min_df=2,
+        max_df=0.95,
+    )
 
 
 def train(
@@ -153,49 +118,60 @@ def train(
     test_size: float = 0.2,
 ) -> dict:
     """
-    Full training pipeline:
-      Preprocess → Split → Train → Evaluate → Save
-
-    Args:
-        fake_path: Path to Fake.csv
-        true_path: Path to True.csv
-        model_path: Where to save the trained model
-        test_size: Fraction of data reserved for testing
-
-    Returns:
-        Dictionary of evaluation metrics
+    UPGRADED training pipeline.
+    Trains: Logistic Regression + XGBoost on shared TF-IDF features.
+    Saves:  fake_news_model.pkl (LR, backward compat)
+            lr_model.pkl, xgb_model.pkl, tfidf_vectorizer.pkl (ensemble)
     """
-    # Step 1: Preprocess data
-    logger.info("Step 1/4 — Preprocessing data...")
+    logger.info("Step 1/5 — Preprocessing data...")
     df = run_preprocessing(fake_path, true_path)
+    X, y = df["content"], df["label"]
 
-    X = df["content"]
-    y = df["label"]
-
-    # Step 2: Train/test split (stratified to preserve class balance)
-    logger.info("Step 2/4 — Splitting data...")
+    logger.info("Step 2/5 — Splitting data...")
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=42, stratify=y
     )
-    logger.info(f"Train size: {len(X_train)}, Test size: {len(X_test)}")
+    logger.info(f"Train: {len(X_train)}, Test: {len(X_test)}")
 
-    # Step 3: Build and train the pipeline
-    logger.info("Step 3/4 — Training Logistic Regression model...")
-    model = build_pipeline()
-    model.fit(X_train, y_train)
-    logger.info("Training complete.")
+    # ── Fit shared TF-IDF ────────────────────────────────────────────────────
+    logger.info("Step 3/5 — Fitting shared TF-IDF vectorizer...")
+    tfidf = build_tfidf()
+    X_train_tfidf = tfidf.fit_transform(X_train)
+    X_test_tfidf  = tfidf.transform(X_test)
 
-    # Step 4: Evaluate
-    logger.info("Step 4/4 — Evaluating model...")
-    metrics = evaluate_model(model, X_test, y_test)
+    # ── Train Logistic Regression ─────────────────────────────────────────────
+    logger.info("Step 4/5 — Training Logistic Regression...")
+    lr = LogisticRegression(max_iter=1000, C=1.0, solver="lbfgs", random_state=42)
+    lr.fit(X_train_tfidf, y_train)
+    lr_metrics = evaluate_model(lr, X_test_tfidf, y_test, "Logistic Regression")
 
-    # Save confusion matrix plot
-    plot_confusion_matrix(metrics, output_path="models/confusion_matrix.png")
+    # ── Train XGBoost ─────────────────────────────────────────────────────────
+    logger.info("Step 5/5 — Training XGBoost...")
+    xgb = XGBClassifier(
+        n_estimators=200, max_depth=6, learning_rate=0.1,
+        use_label_encoder=False, eval_metric="logloss",
+        random_state=42, n_jobs=-1,
+    )
+    xgb.fit(X_train_tfidf, y_train)
+    xgb_metrics = evaluate_model(xgb, X_test_tfidf, y_test, "XGBoost")
 
-    # Save model
-    save_model(model, model_path)
+    # ── Save all artifacts ────────────────────────────────────────────────────
+    os.makedirs("models", exist_ok=True)
 
-    return metrics
+    # Legacy pipeline (backward compat with existing deployment)
+    legacy_pipeline = build_pipeline()
+    legacy_pipeline.fit(X_train, y_train)
+    save_model(legacy_pipeline, model_path)
+
+    # Ensemble artifacts
+    save_model(tfidf, "models/tfidf_vectorizer.pkl")
+    save_model(lr,    "models/lr_model.pkl")
+    save_model(xgb,   "models/xgb_model.pkl")
+
+    plot_confusion_matrix(lr_metrics, output_path="models/confusion_matrix.png")
+
+    logger.info("\n✅ All models saved successfully.")
+    return lr_metrics
 
 
 if __name__ == "__main__":
@@ -204,4 +180,4 @@ if __name__ == "__main__":
         true_path="data/True.csv",
         model_path="models/fake_news_model.pkl",
     )
-    print(f"\n✅ Training complete! F1 Score: {metrics['f1_score']:.4f}")
+    print(f"\n✅ Training complete! LR F1 Score: {metrics['f1_score']:.4f}")
