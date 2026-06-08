@@ -235,15 +235,12 @@ Open your browser at **http://localhost:8501** 🎉
 
 ## 🔮 Future Improvements
 
-- [ ] 🤗 Fine-tune **BERT / RoBERTa** for better generalization
-- [ ] 🌍 **Multilingual** support for non-English news
-- [ ] 📎 **URL analyzer** — check domain reputation
-- [ ] 🧩 **Ensemble model** — LR + XGBoost + Transformer
-- [ ] 🔍 **Explainability** — highlight suspicious words (LIME/SHAP)
-- [ ] 🌐 **FastAPI REST endpoint** for programmatic access
-- [ ] 📤 **Batch CSV upload** — analyze multiple articles at once
-- [ ] 🔄 **Continuous learning** with user feedback loop
-
+- [ ] 🌍 Multilingual Fake News Detection
+- [ ] 📱 Mobile Responsive Interface
+- [ ] 🌐 FastAPI REST API
+- [ ] 📤 Batch CSV Analysis
+- [ ]☁️ Cloud-Based Model Retraining
+- [ ]🔔 Real-Time Fact Checking Alerts
 ---
 
 ## 📄 License
